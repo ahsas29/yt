@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decode AI — Production Kit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111113;
+    --bg3: #18181c;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0efe8;
+    --muted: #888884;
+    --faint: #444440;
+    --red: #e8442a;
+    --red-bg: rgba(232,68,42,0.12);
+    --red-border: rgba(232,68,42,0.3);
+    --blue: #3b8edd;
+    --blue-bg: rgba(59,142,221,0.12);
+    --green: #5aab3e;
+    --green-bg: rgba(90,171,62,0.12);
+    --amber: #d4890f;
+    --amber-bg: rgba(212,137,15,0.12);
+    --purple: #8b7fdd;
+    --purple-bg: rgba(139,127,221,0.12);
+    --font-head: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header-left .eyebrow {
+    font-family: var(--font-head);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header-left h1 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .header-right {
+    display: flex;
+    gap: 24px;
+    text-align: right;
+  }
+  .hstat { }
+  .hstat .n { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--text); }
+  .hstat .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: calc(100vh - 120px); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .nav-label {
+    font-family: var(--font-head);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--faint);
+    text-transform: uppercase;
+    padding: 0 20px;
+    margin-bottom: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--text); border-left-color: var(--red); background: var(--bg2); }
+  .nav-item .icon { font-size: 14px; width: 18px; text-align: center; }
+
+  /* ── Main content ── */
+  .main { flex: 1; padding: 32px 40px; overflow-y: auto; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Components ── */
+  h2 {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  p, li { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  li { margin-left: 16px; margin-bottom: 3px; }
+  b { color: var(--text); font-weight: 500; }
+
+  .section-intro { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-right: 8px;
+  }
+  .b-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-gray { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-accent-red { border-left: 3px solid var(--red); }
+  .card-accent-blue { border-left: 3px solid var(--blue); }
+  .card-accent-green { border-left: 3px solid var(--green); }
+  .card-accent-amber { border-left: 3px solid var(--amber); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-card .n { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-card .l { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .timeline-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .dot-red { background: var(--red); }
+  .dot-blue { background: var(--blue); }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+
+  /* Accordion */
+  .accord { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .accord-head {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg2);
+    transition: background 0.15s;
+  }
+  .accord-head:hover { background: var(--bg3); }
+  .accord-body { display: none; padding: 18px; border-top: 1px solid var(--border); background: var(--bg); }
+  .accord-body.open { display: block; }
+  .chevron { font-size: 11px; color: var(--muted); transition: transform 0.2s; }
+  .accord-head.open .chevron { transform: rotate(90deg); }
+
+  .script-block {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.8;
+    border-left: 3px solid var(--blue);
+    color: var(--muted);
+  }
+  .hook-box {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .hook-box .label { font-family: var(--font-head); font-size: 9px; letter-spacing: 0.1em; color: var(--red); text-transform: uppercase; margin-bottom: 6px; }
+  .hook-box p { color: var(--text); font-size: 13px; font-weight: 500; }
+
+  /* Short cards */
+  .short-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+  .short-card .title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Flow steps */
+  .flow-step { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 10px; border-left: 3px solid var(--faint); }
+  .flow-step.red { border-left-color: var(--red); }
+  .flow-step.blue { border-left-color: var(--blue); }
+  .flow-step.green { border-left-color: var(--green); }
+  .flow-step.amber { border-left-color: var(--amber); }
+  .flow-step.purple { border-left-color: var(--purple); }
+  .flow-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .time-tag { font-family: var(--font-head); font-size: 9px; color: var(--muted); background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; }
+
+  /* Step circles */
+  .step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--font-head); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  /* Tool rows */
+  .tool-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+  .tool-row:last-child { border-bottom: none; }
+  .tool-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .tool-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tool-price { font-family: var(--font-head); font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--green); }
+
+  /* Thumbnail preview */
+  .thumb-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .thumb-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.2; margin: 8px 0; }
+  .thumb-meta { font-size: 12px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 4px; margin: 3px 3px 3px 0; background: var(--bg3); border: 1px solid var(--border2); color: var(--muted); }
+
+  /* Prompt box */
+  .prompt-box { background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 14px; margin: 10px 0; font-family: var(--font-head); font-size: 11px; line-height: 1.9; color: var(--muted); white-space: pre-wrap; }
+  .prompt-label { font-family: var(--font-head); font-size: 9px; letter-spacing: 0.1em; color: var(--blue); text-transform: uppercase; margin-bottom: 8px; }
+
+  /* VS */
+  .vs-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .vs-box { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .vs-box.good { border-color: rgba(90,171,62,0.3); background: var(--green-bg); }
+  .vs-box.bad { border-color: rgba(232,68,42,0.2); background: var(--red-bg); }
+
+  /* Alert boxes */
+  .warn { background: var(--amber-bg); border: 1px solid rgba(212,137,15,0.25); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  .warn p { color: var(--amber); font-size: 12px; }
+  .good-box { background: var(--green-bg); border: 1px solid rgba(90,171,62,0.25); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  .good-box p { color: var(--green); font-size: 12px; }
+
+  /* Budget tier cards */
+  .budget-card { border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .budget-card.tier1 { border-left: 3px solid var(--green); background: rgba(90,171,62,0.05); }
+  .budget-card.tier2 { border-left: 3px solid var(--blue); background: rgba(59,142,221,0.05); }
+  .budget-card.tier3 { border-left: 3px solid var(--amber); background: rgba(212,137,15,0.05); }
+
+  @media (max-width: 700px) {
+    .header { flex-direction: column; gap: 16px; align-items: flex-start; padding: 20px; }
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .main { padding: 20px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .vs-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">Decode AI — Creator Kit</div>
+    <h1>March 17–31 Production Kit</h1>
+    <p>8 videos · 24+ shorts · Full scripts · Hooks · Thumbnails · Equipment guide</p>
+  </div>
+  <div class="header-right">
+    <div class="hstat"><div class="n">8</div><div class="l">Long videos</div></div>
+    <div class="hstat"><div class="n">24+</div><div class="l">Shorts</div></div>
+    <div class="hstat"><div class="n">15</div><div class="l">Days</div></div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" onclick="showTab('schedule')"><span class="icon">📅</span> Schedule</div>
+    <div class="nav-item" onclick="showTab('scripts')"><span class="icon">📝</span> Scripts</div>
+    <div class="nav-item" onclick="showTab('shorts')"><span class="icon">⚡</span> Shorts</div>
+    <div class="nav-item" onclick="showTab('thumbnails')"><span class="icon">🎨</span> Thumbnails</div>
+    <div class="nav-item" onclick="showTab('production')"><span class="icon">🎬</span> Production</div>
+    <div class="nav-item" onclick="showTab('stats')"><span class="icon">📊</span> Real Stats</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- SCHEDULE -->
+    <div id="tab-schedule" class="panel active">
+      <h2>Full content schedule</h2>
+      <p class="section-intro">15 days. 8 long videos. 24+ shorts. Every posting date is a deadline — treat it that way.</p>
+
+      <div class="card card-accent-red">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="badge b-red">Week 1</span><span style="font-size:11px;color:var(--muted)">Mar 17–21 — AI & POWER</span>
+        </div>
+        <div class="timeline-row"><div class="dot dot-red"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 18 · Video 1</p><p>"US Is Exporting AI to Control the World?" — AI exports, geopolitics, digital influence</p></div></div>
+        <div class="timeline-row"><div class="dot dot-blue"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 17–19 · 3 Shorts</p><p>"AI is the new oil" · "US wants to control AI globally?" · "Countries are choosing sides"</p></div></div>
+        <div class="timeline-row"><div class="dot dot-red"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 20 · Video 2</p><p>"China vs USA: The AI War Explained" — Korea as frontline, data center race</p></div></div>
+        <div class="timeline-row"><div class="dot dot-blue"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 20–21 · 2 Shorts</p><p>"This is not Cold War… this is AI War" · "Why countries are picking AI sides"</p></div></div>
+      </div>
+
+      <div class="card card-accent-blue">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="badge b-blue">Week 2</span><span style="font-size:11px;color:var(--muted)">Mar 22–25 — AI & CONTROL</span>
+        </div>
+        <div class="timeline-row"><div class="dot dot-blue"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 22 · Video 3</p><p>"AI Surveillance Is Already Watching You" — Africa, China model, smart cities</p></div></div>
+        <div class="timeline-row"><div class="dot dot-amber"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 22–23 · 3 Shorts</p><p>"You are already being watched" · "This tech tracks everything" · "Smart cities or control?"</p></div></div>
+        <div class="timeline-row"><div class="dot dot-blue"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 24 · Video 4</p><p>"Middle East AI: War, Oil & Technology" — Iran, Iraq, Israel + AI conflict angle</p></div></div>
+        <div class="timeline-row"><div class="dot dot-amber"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 24–25 · 2 Shorts</p><p>"AI is entering war zones" · "Future wars won't be human"</p></div></div>
+      </div>
+
+      <div class="card card-accent-green">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="badge b-green">Week 3</span><span style="font-size:11px;color:var(--muted)">Mar 26–29 — AI & YOUR LIFE</span>
+        </div>
+        <div class="timeline-row"><div class="dot dot-green"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 26 · Video 5</p><p>"India's AI Future: Jobs Gone or Created?" — Karnataka push, Sarvam AI, Indian models</p></div></div>
+        <div class="timeline-row"><div class="dot dot-green"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 28 · Video 6</p><p>"Gen Z + AI: Why You're Already Behind" — daily adoption shift, behavioral change</p></div></div>
+        <div class="timeline-row"><div class="dot dot-amber"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 26–29 · 4 Shorts</p><p>"AI will change Indian jobs forever" · "India is building its own ChatGPT" · "Students use AI daily" · "If you're not using AI, you're late"</p></div></div>
+      </div>
+
+      <div class="card card-accent-amber">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="badge b-amber">Finale</span><span style="font-size:11px;color:var(--muted)">Mar 30–31 — VIRAL PUSH</span>
+        </div>
+        <div class="timeline-row"><div class="dot dot-amber"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 30 · Video 7</p><p>"Top 5 Countries Winning the AI Race (2026)" — USA, China, S.Korea, UK, India</p></div></div>
+        <div class="timeline-row"><div class="dot dot-amber"></div><div><p style="color:var(--text);font-weight:500;font-size:13px">Mar 31 · Video 8</p><p>"The Future World in 2030 (Powered by AI)" — cinematic wrap, shareable</p></div></div>
+      </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div id="tab-scripts" class="panel">
+      <h2>Full video scripts</h2>
+      <p class="section-intro">Click any video to expand its complete script. Every script: Hook → Body → CTA.</p>
+
+      <div class="accord">
+        <div class="accord-head" onclick="toggleAccord(this)">
+          <div><span class="badge b-red">Mar 18</span><span style="font-size:13px;font-weight:500">Video 1 — "US Is Exporting AI to Control the World?"</span></div>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="accord-body">
+          <div class="hook-box"><div class="label">Hook (0–8 sec)</div><p>"The US government just quietly announced a plan to export AI to every country on Earth. And no — this is not about helping people. This is about control."</p></div>
+          <div class="script-block"><b>[COLD OPEN — 0:00–0:08]</b><br>Show world map visual or globe animation. VO: "Right now, the United States is building an empire. Not with soldiers. With code."</div>
+          <div class="script-block"><b>[CONTEXT — 0:08–1:30]</b><br>"On March 16, 2026, the US Commerce Department announced that starting April 1, companies can submit proposals for the American AI Exports Program. The goal? Export the full American AI stack — chips, models, data centers, software — to every US ally on the planet.<br><br>Think about what that means. If your country runs on American AI… America can see your data, shape your information, and pull the plug anytime they want. This isn't tech. This is foreign policy."</div>
+          <div class="script-block"><b>[THE BIG QUESTION — 1:30–3:00]</b><br>"So why is the US doing this? Simple. China is doing the same thing. Huawei, Alibaba Cloud, ByteDance — they're already in Africa, Southeast Asia, the Middle East. The US watched China build influence through cheap infrastructure for 10 years.<br><br>Now they're fighting back. With AI. Countries that adopt American AI get US loans, US tech support, and US diplomatic favor. AI is now the most powerful diplomatic weapon ever created."</div>
+          <div class="script-block"><b>[WHAT THIS MEANS FOR YOU — 3:00–4:30]</b><br>"If you're in India, Southeast Asia, Africa — your government is being approached right now. American AI or Chinese AI. That decision will shape your economy, your jobs, your privacy, for the next 50 years."</div>
+          <div class="script-block"><b>[CLOSE — 4:30–5:00]</b><br>"This is not a technology story. This is a geopolitics story. And it's happening faster than any government is ready for.<br><br>[Direct look] The AI war isn't coming. It started."<br><br><b>CTA:</b> "Follow for more — I'm covering this every week as it happens."</div>
+        </div>
+      </div>
+
+      <div class="accord">
+        <div class="accord-head" onclick="toggleAccord(this)">
+          <div><span class="badge b-red">Mar 20</span><span style="font-size:13px;font-weight:500">Video 2 — "China vs USA: The AI War Explained"</span></div>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="accord-body">
+          <div class="hook-box"><div class="label">Hook</div><p>"South Korea just decided to spend billions building AI data centers — not to compete with America or China. To avoid being destroyed by both of them."</p></div>
+          <div class="script-block"><b>[COLD OPEN]</b><br>Split screen: Chinese flag / American flag. VO: "Two superpowers. One battlefield. And your country is the prize."</div>
+          <div class="script-block"><b>[THE BATTLEFIELD — 0:10–2:00]</b><br>"A Nvidia-backed AI startup just announced billions for Korean data centers — specifically to counter China's AI expansion in Asia. Korea sits at the midpoint of the US-China tech rivalry. Samsung makes chips. SK Hynix makes memory. Both are critical to AI hardware. Whoever controls Korean tech alliances controls global AI production for the next 30 years."</div>
+          <div class="script-block"><b>[THE SCOREBOARD — 2:00–3:30]</b><br>"USA: Controls the best AI models. Controls Nvidia chips. Controls cloud infrastructure.<br><br>China: Has DeepSeek. Has Huawei building its own chips. Has Belt and Road infrastructure across 140+ countries.<br><br>[Beat] The US has better AI. China has better reach. That's the actual war."</div>
+          <div class="script-block"><b>[CLOSE]</b><br>"The Cold War was fought with nuclear weapons nobody used. This war is being fought with AI that everyone is already using. That makes it infinitely more dangerous."</div>
+        </div>
+      </div>
+
+      <div class="accord">
+        <div class="accord-head" onclick="toggleAccord(this)">
+          <div><span class="badge b-green">Mar 26</span><span style="font-size:13px;font-weight:500">Video 5 — "India's AI Future: Jobs Gone or Created?"</span></div>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="accord-body">
+          <div class="hook-box"><div class="label">Hook</div><p>"India has 65 million IT workers. AI is coming for every single one of them. But here's the twist — India might actually be the country that benefits most."</p></div>
+          <div class="script-block"><b>[COLD OPEN]</b><br>"You're watching this from India. Bengaluru, Mumbai, Hyderabad — the cities that built the world's tech outsourcing industry. The same industry AI is now automating. Are you ready?"</div>
+          <div class="script-block"><b>[WHAT'S HAPPENING]</b><br>"Karnataka is positioning as India's AI hub. Sarvam AI just launched India's first full-stack Indian AI model — trained on Indian languages, Indian data, Indian culture. This is massive. ChatGPT and Gemini think in English. Indian AI changes that. For 1.4 billion people."</div>
+          <div class="script-block"><b>[THE JOBS QUESTION]</b><br>"Will AI kill Indian IT jobs? Some — yes. BPO, basic coding, data entry — already being automated. But India is uniquely positioned for the next layer. AI needs trainers, evaluators, prompt engineers — millions of them. The country that built the world's tech support can build the world's AI support layer."</div>
+          <div class="script-block"><b>[CLOSE]</b><br>"India is at a fork in the road. One path: dependency on American or Chinese AI forever. The other: being a third global AI superpower. Which path India takes in the next 3 years will determine the careers of 100 million people. Including yours."</div>
+        </div>
+      </div>
+
+      <div class="accord">
+        <div class="accord-head" onclick="toggleAccord(this)">
+          <div><span class="badge b-amber">Mar 31</span><span style="font-size:13px;font-weight:500">Video 8 — "The Future World in 2030 (Powered by AI)"</span></div>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="accord-body">
+          <div class="hook-box"><div class="label">Hook (cinematic, slow delivery)</div><p>"It's 2030. You wake up. Your doctor is AI. Your lawyer is AI. Your government uses AI to make policy. The country you live in chose an AI alliance in 2026. Everything happening to you now — was decided then."</p></div>
+          <div class="script-block"><b>[5 PREDICTIONS FOR 2030]</b><br>1. AI will be in every government decision — already happening in China, spreading globally.<br>2. The world will have two AI internets — American and Chinese. Your data will live in one.<br>3. India will be the world's third AI power — or a colony of the first two.<br>4. AI surveillance will be normal. You'll accept it.<br>5. Children starting school in 2026 will work jobs that don't exist yet — and AI will train them for those jobs.</div>
+          <div class="script-block"><b>[SERIES CLOSE]</b><br>"You've been watching Decode AI for 2 weeks. I showed you power. Control. War. Jobs. Fear. Hope. All of it is real. All of it is happening now.<br><br>The only question left is: Are you going to understand this world — or be swept away by it?<br><br>[Direct eye contact] I'm not going anywhere. Are you?"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHORTS -->
+    <div id="tab-shorts" class="panel">
+      <h2>Shorts engine — 24 scripts</h2>
+      <p class="section-intro">Each short = 30–60 seconds. Formula: 1 shocking stat → 1 emotional line → 1 prediction.</p>
+
+      <div class="card">
+        <h3>The formula (use every single time)</h3>
+        <div class="step"><div class="step-num">1</div><div><p style="color:var(--text);font-weight:500">Hook (0–3 sec)</p><p>One sentence that creates immediate discomfort or curiosity. No intro. No "hey guys." Start mid-thought.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div><p style="color:var(--text);font-weight:500">The stat (3–15 sec)</p><p>Drop one specific, shocking number. Real data only. This is your credibility moment.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div><p style="color:var(--text);font-weight:500">The insight (15–45 sec)</p><p>One idea. Not three. One. The simpler the better.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div><p style="color:var(--text);font-weight:500">The provocation (45–60 sec)</p><p>End with a question or statement that makes them want to argue. Never say "follow me."</p></div></div>
+      </div>
+
+      <div class="short-card"><div class="title"><span>"AI is the new oil" (Week 1)</span><span class="badge b-red">Power</span></div><p>"Everyone said data was the new oil. They were wrong. AI is. Oil gives you energy. AI gives you power over people. The US government just launched a program to export its AI stack to every US ally. Not for free. In exchange for loyalty. That's not tech. That's empire. [pause] You're living in the new oil age. Who's drilling your country?"</p></div>
+
+      <div class="short-card"><div class="title"><span>"This is not Cold War… this is AI War" (Week 1)</span><span class="badge b-red">Power</span></div><p>"In the Cold War, two superpowers threatened each other with nukes they never used. In the AI War — both superpowers are already inside your phone, your government, your hospital. The weapons are deployed. The war is already running. You're just not watching the battlefield."</p></div>
+
+      <div class="short-card"><div class="title"><span>"You are already being watched by AI" (Week 2)</span><span class="badge b-blue">Control</span></div><p>"Right now, in over 50 African countries, AI surveillance systems — many built by Chinese companies — are tracking faces, phones, and movements. Experts are calling it invasive. Governments call it security. The people under it weren't asked. How different is your city from those cities? How would you even know?"</p></div>
+
+      <div class="short-card"><div class="title"><span>"India is building its own ChatGPT" (Week 3)</span><span class="badge b-green">India</span></div><p>"India just built Sarvam AI — a full-stack AI model trained specifically on Indian languages and culture. Not ChatGPT. Not Gemini. Indian. Most AI tools are trained on English data — they carry English-world assumptions about what's normal, what's smart, what's right. Indian AI changes that. For 1.4 billion people."</p></div>
+
+      <div class="short-card"><div class="title"><span>"AI spending hits $2.5 trillion in 2026" (Stat short)</span><span class="badge b-amber">Viral</span></div><p>"Gartner says worldwide AI spending will hit 2.5 trillion dollars this year. That's larger than the entire GDP of France. In one year. On one technology. The industrial revolution took 80 years to move that much capital. AI is doing it in 5. Still think this is just a tech trend?"</p></div>
+
+      <div class="short-card"><div class="title"><span>"If you're not using AI, you're late" (Week 3)</span><span class="badge b-green">Gen Z</span></div><p>"Gen Z doesn't think of AI as a tool. They think of it like electricity — it's just there. Studies show the average Gen Z uses AI 4+ times daily for work, study, and decisions. Most 30–45 year olds are still 'trying it out.' That gap becomes a skills gap. Then a salary gap. Then a power gap."</p></div>
+
+      <div class="short-card"><div class="title"><span>"Future wars won't be human" (Week 2)</span><span class="badge b-blue">Control</span></div><p>"The next major war will have AI-controlled drones making targeting decisions in milliseconds. No human in the loop. No hesitation. Autonomous weapons are already being tested in Ukraine, Gaza, and the South China Sea. The question militaries are debating: Should an AI be allowed to decide to kill someone? Most governments have quietly answered yes."</p></div>
+
+      <div class="short-card"><div class="title"><span>"Smart cities or control systems?" (Week 2)</span><span class="badge b-blue">Control</span></div><p>"A smart city tracks your movement for 'traffic optimization.' Reads your face for 'security.' Monitors energy use for 'sustainability.' Everything has a good reason. Every single thing. What's the difference between a smart city and a surveillance state? I'll tell you: it's who controls the data. And in most cities — you don't."</p></div>
+    </div>
+
+    <!-- THUMBNAILS -->
+    <div id="tab-thumbnails" class="panel">
+      <h2>Thumbnail strategy</h2>
+      <p class="section-intro">Every thumbnail must work at 72×72px (YouTube mobile). One emotion. One contrast. Zero clutter.</p>
+
+      <div class="grid2" style="margin-bottom:20px">
+        <div class="card">
+          <h3>Always include</h3>
+          <ul><li>Your face (large, expressive) — or dramatic image for faceless</li><li>1 background image (blurred 40%)</li><li>3–5 words max of text</li><li>Red or yellow accent color</li><li>High contrast: dark bg + bright text</li></ul>
+        </div>
+        <div class="card">
+          <h3>Never include</h3>
+          <ul><li>Long sentences</li><li>More than 2 colors</li><li>Borders or frames</li><li>Logos or watermarks</li><li>Generic stock photos</li></ul>
+        </div>
+      </div>
+
+      <div class="thumb-box"><span class="badge b-red">Video 1</span><div class="thumb-title">"US CONTROLS AI?"</div><div class="thumb-meta">Background: blurred world map · Text: yellow, bold · Sub-text in red: "It's already happening" · Expression: shocked/concerned</div><div style="margin-top:10px"><span class="tag">Shock expression</span><span class="tag">World map bg</span><span class="tag">Yellow text</span><span class="tag">High contrast</span></div></div>
+
+      <div class="thumb-box"><span class="badge b-red">Video 2</span><div class="thumb-title">"CHINA VS USA"</div><div class="thumb-meta">Split bg: Chinese red left / American blue right · Face centered · White "AI WAR" large text</div><div style="margin-top:10px"><span class="tag">Split background</span><span class="tag">Face centered</span><span class="tag">Bold contrast</span></div></div>
+
+      <div class="thumb-box"><span class="badge b-blue">Video 3</span><div class="thumb-title">"AI IS WATCHING"</div><div class="thumb-meta">Dark bg · CCTV/eye imagery blurred · Fear expression · Red surveillance eye overlay</div><div style="margin-top:10px"><span class="tag">Fear expression</span><span class="tag">Dark mood</span><span class="tag">Surveillance theme</span></div></div>
+
+      <div class="thumb-box"><span class="badge b-green">Video 5</span><div class="thumb-title">"INDIA'S AI FUTURE"</div><div class="thumb-meta">Indian flag colors · Confident forward-looking expression · Main text: bold orange · "1.4 BILLION PEOPLE" faint in background</div><div style="margin-top:10px"><span class="tag">Saffron/orange text</span><span class="tag">Confident expression</span><span class="tag">Indian context</span></div></div>
+
+      <div class="card" style="margin-top:6px">
+        <h3>Thumbnail tools</h3>
+        <div class="tool-row"><div><div class="tool-name">Canva Pro</div></div><span class="tool-price">₹4,000/yr</span></div>
+        <div class="tool-row"><div><div class="tool-name">Adobe Express</div></div><span class="tool-price">Free tier works</span></div>
+        <div class="tool-row"><div><div class="tool-name">Remove.bg (face cutouts)</div></div><span class="tool-price">Free (50/month)</span></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTION -->
+    <div id="tab-production" class="panel">
+      <h2>Production guide from scratch</h2>
+      <p class="section-intro">Minimum viable setup. Professional quality is 90% lighting + mic. Camera is last.</p>
+
+      <div class="card">
+        <h3>Minimum viable setup</h3>
+        <div class="tool-row"><div><div class="tool-name">📱 Phone (iPhone 13+ or any 4K Android)</div></div><span class="tool-price">You have this</span></div>
+        <div class="tool-row"><div><div class="tool-name">Ring light (basic)</div></div><span class="tool-price">₹1,000–2,000</span></div>
+        <div class="tool-row"><div><div class="tool-name">Lapel mic (BoYa BY-M1 or similar)</div></div><span class="tool-price">₹1,500–3,000</span></div>
+        <div class="tool-row"><div><div class="tool-name">Tripod / phone stand</div></div><span class="tool-price">₹500–1,500</span></div>
+        <div class="tool-row"><div><div class="tool-name">Plain wall or bookshelf background</div></div><span class="tool-price">₹0</span></div>
+        <p style="margin-top:10px;font-size:12px">Total startup cost: under ₹7,000.</p>
+      </div>
+
+      <div class="card">
+        <h3>Video structure (every long video)</h3>
+        <div class="step"><div class="step-num">1</div><div><p style="color:var(--text);font-weight:500">Hook (0–8 sec)</p><p>One shocking line. On camera. No intro music. Start mid-thought.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div><p style="color:var(--text);font-weight:500">Context (8 sec–1:30)</p><p>What's happening, using real news. Cite sources on screen. Builds credibility.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div><p style="color:var(--text);font-weight:500">The twist (1:30–3:00)</p><p>The non-obvious angle. Why this matters more than headlines say. This is your brand.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div><p style="color:var(--text);font-weight:500">Implication for viewer (3:00–4:30)</p><p>How does this affect them personally? India-specific, career-specific.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div><p style="color:var(--text);font-weight:500">Close (4:30–5:00)</p><p>One memorable final line. No begging for likes.</p></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Editing tools</h3>
+        <div class="tool-row"><div><div class="tool-name">CapCut Desktop</div><div class="tool-desc">Best free editor, auto-captions, AI features</div></div><span class="tool-price">Free</span></div>
+        <div class="tool-row"><div><div class="tool-name">DaVinci Resolve</div><div class="tool-desc">Professional grade, steeper curve</div></div><span class="tool-price">Free</span></div>
+        <div class="tool-row"><div><div class="tool-name">Auto-captions: Submagic</div></div><span class="tool-price">~₹800/mo</span></div>
+        <div class="tool-row"><div><div class="tool-name">B-roll: Pexels, Pixabay</div></div><span class="tool-price">Free</span></div>
+        <div class="tool-row"><div><div class="tool-name">Music: YouTube Audio Library</div></div><span class="tool-price">Free</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Posting checklist</h3>
+        <ul>
+          <li>Title has: number, power word, curiosity gap</li>
+          <li>Thumbnail tested at 72×72px (squint test)</li>
+          <li>First comment posted by you immediately</li>
+          <li>Description has 3 keywords in first 2 lines</li>
+          <li>Chapters added (boosts watch time algorithm)</li>
+          <li>Short clipped and posted same day</li>
+          <li>Reply to every comment in first 2 hours</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div id="tab-stats" class="panel">
+      <h2>Real stats to use in videos</h2>
+      <p class="section-intro">Every number is sourced and usable. Cite the source on screen when you use them.</p>
+
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="stat-card"><div class="n">$2.5T</div><div class="l">Global AI spending 2026 (Gartner)</div></div>
+        <div class="stat-card"><div class="n">$650B</div><div class="l">US hyperscaler AI investment 2026</div></div>
+        <div class="stat-card"><div class="n">140+</div><div class="l">Countries in China's Belt & Road</div></div>
+        <div class="stat-card"><div class="n">5,000</div><div class="l">US AI advisers to partner nations</div></div>
+        <div class="stat-card"><div class="n">50+</div><div class="l">African countries with AI surveillance</div></div>
+        <div class="stat-card"><div class="n">$200M</div><div class="l">US Edge AI Indo-Pacific program</div></div>
+      </div>
+
+      <div class="card">
+        <h3>US AI Exports Program — key facts</h3>
+        <ul>
+          <li>Launched via Executive Order 14320, July 23 2025</li>
+          <li>April 1, 2026: Industry consortia submit proposals (90-day window)</li>
+          <li>Package includes: hardware, data centers, cloud, AI models, cybersecurity</li>
+          <li>Selected companies get: priority federal loans, expedited export licenses, embassy support</li>
+          <li>AIexports.gov launching to connect US companies with "trusted foreign buyers"</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Korea / China data center race</h3>
+        <ul>
+          <li>Nvidia-backed startup spending billions on Korea data center to counter China</li>
+          <li>Samsung and SK Hynix produce critical AI memory chips used globally</li>
+          <li>China's Huawei developing Ascend AI chip line after US sanctions</li>
+          <li>DeepSeek proved China can compete at frontier AI despite chip restrictions</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>India AI context</h3>
+        <ul>
+          <li>Karnataka government investing in AI infrastructure and startup ecosystem</li>
+          <li>Sarvam AI — India's homegrown full-stack multilingual AI</li>
+          <li>India has 65M+ IT workers — largest English-speaking tech workforce globally</li>
+          <li>Gen Z in India using AI as daily tool for education and work</li>
+          <li>India at strategic fork: build own AI or adopt US/Chinese platforms</li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function toggleAccord(head) {
+  const body = head.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.accord-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.accord-head').forEach(h => h.classList.remove('open'));
+  if (!isOpen) { body.classList.add('open'); head.classList.add('open'); }
+}
+</script>
+</body>
+</html>
